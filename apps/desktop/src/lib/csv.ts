@@ -2,6 +2,7 @@ import { save } from '@tauri-apps/plugin-dialog';
 import { writeTextFile } from '@tauri-apps/plugin-fs';
 import { TimeEntries, Projects, Clients } from '../db/repos';
 import { formatDuration } from '@ttf/shared';
+import { formatAppUsageCsv } from './app-usage';
 import {
   entryFacts,
   matchesBillableFilter,
@@ -72,6 +73,7 @@ export async function exportEntriesCsv(opts: CsvExportOptions): Promise<string |
     'entry_id',
     'project_id',
     'client_id',
+    'apps',
   ];
   const rows = filtered.map((entry) => {
     const ctx = resolveEntryContext(entry, projById, clientById);
@@ -94,6 +96,7 @@ export async function exportEntriesCsv(opts: CsvExportOptions): Promise<string |
       entry.id,
       ctx.project?.id ?? '',
       ctx.client?.id ?? '',
+      formatAppUsageCsv(entry.app_usage_json),
     ]
       .map(escapeCsv)
       .join(',');

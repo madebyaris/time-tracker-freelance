@@ -1,9 +1,15 @@
 import React, { useEffect, type MouseEvent } from 'react';
 import ReactDOM from 'react-dom/client';
 import { QueryClientProvider } from '@tanstack/react-query';
+import { listen } from '@tauri-apps/api/event';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { useTimer, startTicker } from './state/timer';
 import { queryClient } from './lib/query-client';
+import { startAppTracker } from './lib/app-tracker';
+import {
+  schedulePendingTimerActions,
+  TIMER_ACTION_PENDING,
+} from './lib/deep-link-actions';
 import { QuickPanel } from './panel/QuickPanel';
 import './styles.css';
 
@@ -22,6 +28,27 @@ function PanelApp() {
   useEffect(() => {
     void initTimer();
     startTicker();
+    startAppTracker();
+  }, [initTimer]);
+
+  useEffect(() => {
+    let unlisten: (() => void) | undefined;
+    let disposed = false;
+    void (async () => {
+      await initTimer();
+      unlisten = await listen(TIMER_ACTION_PENDING, () => {
+        void schedulePendingTimerActions();
+      });
+      if (disposed) {
+        unlisten();
+        return;
+      }
+      await schedulePendingTimerActions();
+    })();
+    return () => {
+      disposed = true;
+      unlisten?.();
+    };
   }, [initTimer]);
 
   // Re-fetch state every time the panel gains focus (tray click / shortcut).

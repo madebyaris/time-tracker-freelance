@@ -13,6 +13,7 @@ import {
   encodeEntryTarget,
 } from '../lib/time-entry-target';
 import { TimerControls } from './TimerControls';
+import { useAppTracker } from '../lib/app-tracker';
 
 interface TimerBarProps {
   /** Compact layout — used in the menubar tray panel. */
@@ -22,6 +23,8 @@ interface TimerBarProps {
 export function TimerBar({ compact = false }: TimerBarProps) {
   const running = useTimer((s) => s.running);
   const tick = useTimer((s) => s.tick);
+  const attributing = useAppTracker((s) => s.attributing);
+  const trackingOn = useAppTracker((s) => s.enabled);
   const start = useTimer((s) => s.start);
   const stop = useTimer((s) => s.stop);
   const pause = useTimer((s) => s.pause);
@@ -185,6 +188,21 @@ export function TimerBar({ compact = false }: TimerBarProps) {
         >
           {formatDuration(pomRemaining)}
         </div>
+      )}
+
+      {running && !compact && (
+        <span
+          className="hidden max-w-[180px] truncate text-xs text-zinc-500 dark:text-zinc-400 lg:inline"
+          title={
+            attributing
+              ? `Recording ${attributing.name}`
+              : trackingOn
+                ? 'Switch to another app to record it'
+                : undefined
+          }
+        >
+          {attributing ? attributing.name : trackingOn ? 'Switch apps to record' : null}
+        </span>
       )}
 
       <TimerControls

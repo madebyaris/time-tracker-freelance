@@ -11,7 +11,7 @@
 
 | Task ID | Feature | Status | Created |
 |---------|---------|--------|---------|
-| *none* | — | — | — |
+| ttf-009 | [Frontmost-app tracking (allowlist)](active/ttf-009/feature-brief.md) | Implemented | 2026-08-29 |
 
 ### Completed Features
 

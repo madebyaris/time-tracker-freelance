@@ -37,6 +37,7 @@ import {
   type TimeEntry,
 } from '../db/repos';
 import { useTimer } from '../state/timer';
+import { useAppTracker } from '../lib/app-tracker';
 import { liveQueryOptions, staticQueryOptions } from '../lib/query-client';
 import {
   buildEntryTargetOptions,
@@ -51,6 +52,7 @@ import {
   rateOverrideToCents,
   type EntryFormValue,
 } from '../components/EntryFormFields';
+import { AppUsageLine } from '../components/AppUsageLine';
 
 type Range = '7d' | '30d' | '90d' | 'custom';
 
@@ -122,6 +124,8 @@ function resolveTargetContext(
 export function TimeLogView() {
   const qc = useQueryClient();
   useTimer((s) => s.tick);
+  const trackingEnabled = useAppTracker((s) => s.enabled);
+  const attributing = useAppTracker((s) => s.attributing);
 
   const [range, setRange] = useState<Range>('30d');
   const todayStart = startOfDay(Date.now());
@@ -447,6 +451,7 @@ export function TimeLogView() {
                         rateCurrency={editCurrency}
                         inheritedRateCents={editInheritedRate}
                         inheritedRateSource={editInheritedSource}
+                        appUsageJson={entry.app_usage_json}
                       />
                     </div>
 
@@ -513,6 +518,10 @@ export function TimeLogView() {
                     <div className="text-xs text-zinc-500 dark:text-zinc-400">
                       {targetLabel} · {sourceLabel} · {fmtDate(entry.started_at)}
                     </div>
+                    <AppUsageLine
+                      raw={entry.app_usage_json}
+                      waiting={isLive && trackingEnabled && !attributing}
+                    />
                   </div>
                 </div>
 

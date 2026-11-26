@@ -70,6 +70,7 @@ function entry(over: Partial<TimeEntry> = {}): TimeEntry {
     source: 'timer',
     idle_discarded_seconds: 0,
     hourly_rate_cents_override: null,
+    app_usage_json: null,
     updated_at: 0,
     deleted_at: null,
     device_id: 'd',

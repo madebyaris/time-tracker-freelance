@@ -1,10 +1,13 @@
-use tauri::{AppHandle, Manager, Runtime};
+use tauri::{AppHandle, Manager, Runtime, State};
 
-/// Reserved for app / window auto-tracking (requires Accessibility permission on macOS).
-/// Returns a placeholder when permission is not granted.
+use crate::app_usage::{AppUsageSlice, AppUsageTracker};
+use crate::frontmost::FrontmostApp;
+
+/// Frontmost app identity (name + bundle id / exe). `None` when unsupported
+/// (Linux) or when the OS has no foreground app. Window titles are never read.
 #[tauri::command]
-pub fn frontmost_app_stub() -> String {
-    "unknown".to_string()
+pub fn frontmost_app() -> Option<FrontmostApp> {
+    crate::frontmost::current()
 }
 
 /// Reserved for read-only EventKit / calendar (requires native bridge; not yet wired).
@@ -18,6 +21,33 @@ pub fn calendar_stub() -> Vec<String> {
 #[tauri::command]
 pub fn idle_seconds() -> u64 {
     crate::idle::system_idle_seconds()
+}
+
+/// Drain frontmost-app slices accumulated while the current timer ran.
+/// Sampling itself lives in Rust so it keeps going when the webview is
+/// backgrounded (JS `setInterval` is throttled in that case).
+#[tauri::command]
+pub fn take_app_usage(tracker: State<'_, AppUsageTracker>) -> Vec<AppUsageSlice> {
+    tracker.take()
+}
+
+#[tauri::command]
+pub fn set_app_tracking_enabled(enabled: bool, tracker: State<'_, AppUsageTracker>) {
+    tracker.set_enabled(enabled);
+}
+
+#[tauri::command]
+pub fn set_app_tracking_denied(ids: Vec<String>, tracker: State<'_, AppUsageTracker>) {
+    tracker.set_denied(ids);
+}
+
+#[tauri::command]
+pub fn start_app_usage_sampling<R: Runtime>(
+    clear: bool,
+    app: AppHandle<R>,
+    tracker: State<'_, AppUsageTracker>,
+) {
+    tracker.start(&app, clear);
 }
 
 #[tauri::command]

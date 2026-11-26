@@ -32,6 +32,13 @@ mod imp {
             if !secs.is_finite() || secs < 0.0 {
                 return 0;
             }
+            // Combined-session idle is sometimes the age of the login session
+            // (days) rather than time since last HID event. Treat that as
+            // "unknown / not idle" so we do not discard every sample.
+            const MAX_PLAUSIBLE_IDLE_SECS: f64 = 12.0 * 3600.0;
+            if secs > MAX_PLAUSIBLE_IDLE_SECS {
+                return 0;
+            }
             secs as u64
         }
     }

@@ -196,4 +196,11 @@ export const migrations: Migration[] = [
       ALTER TABLE time_entries ADD COLUMN hourly_rate_cents_override INTEGER;
     `,
   },
+  {
+    version: 7,
+    name: 'time_entries_app_usage',
+    sql: `
+      ALTER TABLE time_entries ADD COLUMN app_usage_json TEXT;
+    `,
+  },
 ];

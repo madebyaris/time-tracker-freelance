@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     borderBottom: `0.5pt solid ${BORDER}`,
-    paddingVertical: 7,
+    paddingVertical: 5,
     paddingHorizontal: 8,
   },
   rowAlt: { backgroundColor: SUBTLE_BG },
@@ -167,7 +167,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: NAVY,
   },
-
   payment: {
     marginTop: 24,
     padding: 14,
@@ -286,7 +285,11 @@ function PartyBlock({ label, party }: { label: string; party: InvoiceParty }) {
       {party.email && <Text style={styles.partyMeta}>{party.email}</Text>}
       {party.phone && <Text style={styles.partyMeta}>{party.phone}</Text>}
       {party.website && <Text style={styles.partyMeta}>{party.website}</Text>}
-      {party.tax_id && <Text style={styles.partyMeta}>Tax ID: {party.tax_id}</Text>}
+      {splitLines(party.tax_id).map((line, i) => (
+        <Text key={`tax-${i}`} style={styles.partyMeta}>
+          {line.includes(':') ? line : `Tax ID: ${line}`}
+        </Text>
+      ))}
     </View>
   );
 }
@@ -294,6 +297,7 @@ function PartyBlock({ label, party }: { label: string; party: InvoiceParty }) {
 export function InvoiceDocument({ data }: { data: InvoiceData }) {
   const hasLogo = Boolean(data.from.logo_data);
   const signatureName = data.signature_name?.trim() || data.from.name;
+  const noteLines = splitLines(data.notes);
 
   return (
     <Document title={`Invoice ${data.number}`} author={data.from.name}>
@@ -358,10 +362,14 @@ export function InvoiceDocument({ data }: { data: InvoiceData }) {
 
         <View style={styles.summaryRow}>
           <View style={styles.notesCol}>
-            {data.notes && (
+            {noteLines.length > 0 && (
               <View style={styles.notesBlock}>
                 <Text style={styles.notesLabel}>Notes</Text>
-                <Text style={styles.notesBody}>{data.notes}</Text>
+                {noteLines.map((line, i) => (
+                  <Text key={`note-${i}`} style={styles.notesBody}>
+                    {line}
+                  </Text>
+                ))}
               </View>
             )}
           </View>

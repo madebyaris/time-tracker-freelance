@@ -78,6 +78,7 @@ const syncTableColumns: Record<SyncableTableName, readonly string[]> = {
     'source',
     'idle_discarded_seconds',
     'hourly_rate_cents_override',
+    'app_usage_json',
     'updated_at',
     'deleted_at',
     'device_id',

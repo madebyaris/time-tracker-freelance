@@ -63,8 +63,8 @@ function parseExtraCharges(input: string): InvoiceLineData[] {
     const description = line.slice(0, separatorIndex).trim();
     const amount = parseMoney(line.slice(separatorIndex + 1));
     if (!description) throw new Error(`Extra charge line ${index + 1}: add a description`);
-    if (amount == null || amount <= 0) {
-      throw new Error(`Extra charge line ${index + 1}: add a positive amount`);
+    if (amount == null || amount === 0) {
+      throw new Error(`Extra charge line ${index + 1}: add a non-zero amount (use a minus for a deduction)`);
     }
 
     return {
@@ -349,7 +349,7 @@ export function InvoicesView() {
               rows={3}
               value={extraChargesText}
               onChange={(e) => setExtraChargesText(e.target.value)}
-              placeholder={'Software app | 49.00\nStock assets | 12.50'}
+              placeholder={'Software app | 49.00\nHours not charged | -160.00'}
             />
           </Field>
         </div>
@@ -360,7 +360,8 @@ export function InvoicesView() {
           {needsConversion
             ? ` at 1 ${baseCurrency} = ${exchangeRate} ${effectiveInvoiceCurrency}`
             : ''}
-          . Extra charges use the invoice currency and the format "Description | Amount".
+          . Extra charges use the invoice currency and the format "Description | Amount". Use a
+          minus (for example "Hours not charged | -160.00") to deduct from the total.
         </FieldHint>
         <div className="mt-4 flex items-center justify-end gap-2">
           {generate.error && (

@@ -9,13 +9,13 @@ use std::sync::Mutex;
 use tauri::{AppHandle, Emitter, Manager, Runtime};
 use tauri_plugin_deep_link::DeepLinkExt;
 
-const TIMER_ACTION_PENDING: &str = "deep-link://timer-action-pending";
+pub const TIMER_ACTION_PENDING: &str = "deep-link://timer-action-pending";
 
 #[derive(Default)]
 pub struct PendingTimerActions(Mutex<Vec<String>>);
 
 impl PendingTimerActions {
-    fn push(&self, action: &str) {
+    pub fn push(&self, action: &str) {
         self.0
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner())
@@ -60,9 +60,10 @@ fn route<R: Runtime>(app: &AppHandle<R>, url: &str) {
     match action.as_str() {
         "open" => crate::commands::show_window(app.clone()),
         "panel" => crate::tray::show_panel_at_tray(app),
-        "pause" | "resume" => {
+        "pause" | "resume" | "toggle" | "start" | "stop" => {
+            log::info!("Queuing timer deep link: {action}");
             app.state::<PendingTimerActions>().push(&action);
-            let _ = app.emit_to("main", TIMER_ACTION_PENDING, ());
+            let _ = app.emit(TIMER_ACTION_PENDING, ());
         }
         _ => log::warn!("Ignoring unknown Tickr deep link: {url}"),
     }
@@ -105,6 +106,7 @@ mod tests {
             action_from_url("tickr:///resume?source=widget").as_deref(),
             Some("resume")
         );
+        assert_eq!(action_from_url("tickr://toggle").as_deref(), Some("toggle"));
         assert_eq!(action_from_url("https://pause"), None);
     }
 

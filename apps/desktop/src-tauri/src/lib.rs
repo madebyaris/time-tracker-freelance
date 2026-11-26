@@ -1,5 +1,7 @@
+mod app_usage;
 mod commands;
 mod deep_links;
+mod frontmost;
 mod idle;
 mod shortcuts;
 mod timer_state;
@@ -8,6 +10,7 @@ mod widget;
 
 use tauri_plugin_global_shortcut::ShortcutState;
 
+use crate::app_usage::AppUsageTracker;
 use crate::shortcuts::ShortcutStatus;
 use crate::timer_state::TimerState;
 
@@ -34,8 +37,12 @@ pub fn run() {
                         return;
                     }
                     // Toggles the timer without forcing the main window open.
+                    // Queue through the same drain as `tickr://toggle` so whichever
+                    // webview is alive (main or panel) executes it once.
                     if shortcuts::toggle_timer().matches(shortcut) {
-                        let _ = app.emit_to("main", "global-shortcut://toggle-timer", ());
+                        app.state::<deep_links::PendingTimerActions>()
+                            .push("toggle");
+                        let _ = app.emit(deep_links::TIMER_ACTION_PENDING, ());
                     }
                     // Summons the quick panel anchored on the tray icon.
                     if shortcuts::quick_panel().matches(shortcut) {
@@ -46,10 +53,15 @@ pub fn run() {
         )
         .manage(deep_links::PendingTimerActions::default())
         .manage(TimerState::new())
+        .manage(AppUsageTracker::new())
         .manage(ShortcutStatus::new())
         .invoke_handler(tauri::generate_handler![
             commands::idle_seconds,
-            commands::frontmost_app_stub,
+            commands::frontmost_app,
+            commands::take_app_usage,
+            commands::set_app_tracking_enabled,
+            commands::set_app_tracking_denied,
+            commands::start_app_usage_sampling,
             commands::calendar_stub,
             commands::show_window,
             commands::hide_window,

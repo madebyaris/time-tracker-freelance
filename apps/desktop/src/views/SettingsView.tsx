@@ -16,6 +16,7 @@ import {
 } from '../lib/platform';
 import { IDLE_DETECTION_ENABLED_KEY } from '../lib/idle';
 import { getWidgetStatus, type WidgetStatus } from '../lib/widget-bridge';
+import { AppTrackingSettings } from '../components/AppTrackingSettings';
 
 export function SettingsView() {
   const [url, setUrl] = useState('');
@@ -328,12 +329,19 @@ export function SettingsView() {
       </SettingsGroup>
 
       <SettingsGroup
+        title="App tracking"
+        description="While a timer is running, Tickr can record which allowed apps were in the foreground."
+      >
+        <AppTrackingSettings />
+      </SettingsGroup>
+
+      <SettingsGroup
         title="Native integrations"
-        description="App tracking and Calendar import bridges land in upcoming releases."
+        description="Calendar import is still a stub."
       >
         <FieldHint>
-          App and window auto-tracking, Calendar import (EventKit / Google) and the related macOS
-          entitlements are stubbed in the shell.
+          Calendar import (EventKit / Google) remains stubbed. App tracking no longer needs
+          Accessibility permission because only the app name is read, never the window title.
         </FieldHint>
       </SettingsGroup>
 

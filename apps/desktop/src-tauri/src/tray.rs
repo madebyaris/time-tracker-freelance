@@ -5,6 +5,7 @@ use tauri::{
     AppHandle, Manager, PhysicalPosition, Runtime,
 };
 
+use crate::app_usage::AppUsageTracker;
 use crate::timer_state::TimerState;
 
 #[derive(serde::Deserialize)]
@@ -64,17 +65,37 @@ pub fn setup<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
     // The TimerState is a single managed singleton (see lib.rs).
     let listener_app = app.clone();
     app.listen_any("timer://changed", move |event| {
-        let Ok(payload) = serde_json::from_str::<TimerChangedPayload>(event.payload()) else {
-            return;
+        let payload = match serde_json::from_str::<TimerChangedPayload>(event.payload()) {
+            Ok(payload) => payload,
+            Err(err) => {
+                log::warn!(
+                    "timer://changed parse failed: {err}; payload={}",
+                    event.payload()
+                );
+                return;
+            }
         };
         let state = listener_app.state::<TimerState>();
+        let usage = listener_app.state::<AppUsageTracker>();
         match payload {
-            TimerChangedPayload::Start { started_at }
-            | TimerChangedPayload::Resume { started_at } => state.start(&listener_app, started_at),
-            TimerChangedPayload::Pause { elapsed_seconds } => {
-                state.pause(&listener_app, elapsed_seconds)
+            TimerChangedPayload::Start { started_at } => {
+                log::info!("timer start; beginning app-usage sampling");
+                state.start(&listener_app, started_at);
+                usage.start(&listener_app, true);
             }
-            TimerChangedPayload::Stop => state.stop(&listener_app),
+            TimerChangedPayload::Resume { started_at } => {
+                log::info!("timer resume; resuming app-usage sampling");
+                state.start(&listener_app, started_at);
+                usage.start(&listener_app, false);
+            }
+            TimerChangedPayload::Pause { elapsed_seconds } => {
+                state.pause(&listener_app, elapsed_seconds);
+                usage.stop_sampling();
+            }
+            TimerChangedPayload::Stop => {
+                state.stop(&listener_app);
+                usage.stop_sampling();
+            }
         }
     });
 

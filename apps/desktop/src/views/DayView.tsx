@@ -12,6 +12,7 @@ import {
   type TimeEntry,
 } from '../db/repos';
 import { useTimer } from '../state/timer';
+import { useAppTracker } from '../lib/app-tracker';
 import { liveQueryOptions, staticQueryOptions } from '../lib/query-client';
 import {
   buildEntryTargetOptions,
@@ -25,6 +26,7 @@ import {
   rateOverrideToCents,
   type EntryFormValue,
 } from '../components/EntryFormFields';
+import { AppUsageLine } from '../components/AppUsageLine';
 
 function fmtTime(ts: number): string {
   return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -114,6 +116,8 @@ export function DayView() {
   const [editForm, setEditForm] = useState<EntryFormValue>(() => defaultManualForm(day));
   useTimer((s) => s.tick);
   const running = useTimer((s) => s.running);
+  const trackingEnabled = useAppTracker((s) => s.enabled);
+  const attributing = useAppTracker((s) => s.attributing);
   const qc = useQueryClient();
 
   const entriesQ = useQuery({
@@ -467,6 +471,7 @@ export function DayView() {
                         rateCurrency={editCurrency}
                         inheritedRateCents={editInheritedRate}
                         inheritedRateSource={editInheritedSource}
+                        appUsageJson={entry.app_usage_json}
                       />
                     </div>
 
@@ -512,6 +517,14 @@ export function DayView() {
                         {targetLabel} · {fmtTime(entry.started_at)}–
                         {entry.ended_at ? fmtTime(entry.ended_at) : 'now'}
                       </div>
+                      <AppUsageLine
+                        raw={entry.app_usage_json}
+                        waiting={
+                          isLive &&
+                          trackingEnabled &&
+                          !attributing
+                        }
+                      />
                     </div>
                     <div className="font-mono text-sm tabular-nums text-zinc-700 dark:text-zinc-300">
                       {formatDuration(dur, 'hms')}

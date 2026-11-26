@@ -58,6 +58,12 @@ export interface TimeEntry {
    * calculations. See `lib/billing.ts`.
    */
   hourly_rate_cents_override: number | null;
+  /**
+   * ttf-009: JSON array of `{ id, name, seconds }` for allowlisted frontmost
+   * apps sampled while this entry was running. Null when tracking was off or
+   * nothing allowed matched.
+   */
+  app_usage_json: string | null;
   updated_at: number;
   deleted_at: number | null;
   device_id: string;
@@ -435,6 +441,7 @@ export const TimeEntries = {
         | 'description'
         | 'idle_discarded_seconds'
         | 'hourly_rate_cents_override'
+        | 'app_usage_json'
         | 'paused_at'
         | 'paused_seconds'
       > & { billable: boolean }

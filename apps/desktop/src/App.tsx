@@ -16,6 +16,7 @@ import { SettingsView } from './views/SettingsView';
 import { useTimer, startTicker } from './state/timer';
 import { getDeviceId } from './lib/device';
 import { startIdleWatcher } from './lib/idle';
+import { startAppTracker } from './lib/app-tracker';
 import { applyPlatformPreferences } from './lib/platform';
 import { startWidgetBridge } from './lib/widget-bridge';
 import {
@@ -36,6 +37,7 @@ export function App() {
     void getDeviceId();
     startTicker();
     startIdleWatcher();
+    startAppTracker();
     startSyncLoop();
     void applyPlatformPreferences();
     startWidgetBridge();

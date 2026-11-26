@@ -8,6 +8,11 @@ async function runPendingTimerActions() {
   for (const action of actions) {
     if (action === 'pause') await useTimer.getState().pause();
     if (action === 'resume') await useTimer.getState().resume();
+    if (action === 'toggle') await useTimer.getState().toggle();
+    if (action === 'start') {
+      if (!useTimer.getState().running) await useTimer.getState().start({});
+    }
+    if (action === 'stop') await useTimer.getState().stop();
   }
 }
 

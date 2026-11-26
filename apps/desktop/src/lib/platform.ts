@@ -21,6 +21,18 @@ export function isMacOS(): boolean {
   }
 }
 
+export function isWindows(): boolean {
+  try {
+    return platform() === 'windows';
+  } catch {
+    return false;
+  }
+}
+
+export function isAppTrackingSupported(): boolean {
+  return isMacOS() || isWindows();
+}
+
 export interface ShortcutIssue {
   action: string;
   accelerator: string;

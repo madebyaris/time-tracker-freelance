@@ -34,6 +34,7 @@ interface TimerState {
  * just count seconds since that timestamp without knowing about pauses.
  */
 const TIMER_CHANGED = 'timer://changed';
+export { TIMER_CHANGED };
 
 export type TimerChangedPayload =
   | { kind: 'start'; started_at: number; description: string | null }
@@ -53,6 +54,8 @@ export const useTimer = create<TimerState>((set, get) => ({
     set({ running });
   },
   start: async (input) => {
+    const { syncTrackingConfig, startRustSampler } = await import('../lib/app-tracker');
+    await syncTrackingConfig();
     const running = await TimeEntries.start({
       project_id: input.project_id ?? null,
       client_id: input.client_id ?? null,
@@ -61,6 +64,7 @@ export const useTimer = create<TimerState>((set, get) => ({
     });
     set({ running });
     await queryClient.invalidateQueries({ queryKey: ['entries'] });
+    await startRustSampler(true);
     void emit(TIMER_CHANGED, {
       kind: 'start',
       started_at: effectiveStartedAt(running),
@@ -70,6 +74,8 @@ export const useTimer = create<TimerState>((set, get) => ({
   stop: async () => {
     const r = get().running;
     if (!r) return;
+    const { flushAppTrackerNow } = await import('../lib/app-tracker');
+    await flushAppTrackerNow();
     await TimeEntries.stop(r.id);
     set({ running: null });
     await queryClient.invalidateQueries({ queryKey: ['entries'] });
@@ -78,6 +84,8 @@ export const useTimer = create<TimerState>((set, get) => ({
   pause: async () => {
     const r = get().running;
     if (!r || r.paused_at != null) return;
+    const { flushAppTrackerNow } = await import('../lib/app-tracker');
+    await flushAppTrackerNow();
     await TimeEntries.pause(r.id);
     const fresh = await TimeEntries.get(r.id);
     if (fresh) set({ running: fresh });
@@ -95,10 +103,13 @@ export const useTimer = create<TimerState>((set, get) => ({
   resume: async () => {
     const r = get().running;
     if (!r || r.paused_at == null) return;
+    const { syncTrackingConfig, startRustSampler } = await import('../lib/app-tracker');
+    await syncTrackingConfig();
     await TimeEntries.resume(r.id);
     const fresh = await TimeEntries.get(r.id);
     if (fresh) set({ running: fresh });
     await queryClient.invalidateQueries({ queryKey: ['entries'] });
+    await startRustSampler(false);
     if (fresh) {
       void emit(TIMER_CHANGED, {
         kind: 'resume',

@@ -1,5 +1,6 @@
 import { Combobox, Field, FieldHint, FieldLabel, Input, type ComboboxOption } from '@ttf/ui';
 import { centsToRateOverride, rateOverrideToCents } from '../lib/rate';
+import { AppUsageBreakdown } from './AppUsageBreakdown';
 
 export { centsToRateOverride, rateOverrideToCents };
 
@@ -35,6 +36,8 @@ export interface EntryFormFieldsProps {
   inheritedRateSource?: 'project' | 'client' | null;
   /** Hide the billable + rate fields (e.g. when caller doesn't manage them). */
   showBilling?: boolean;
+  /** Read-only app breakdown from `time_entries.app_usage_json`. */
+  appUsageJson?: string | null;
 }
 
 export function EntryFormFields({
@@ -45,6 +48,7 @@ export function EntryFormFields({
   inheritedRateCents,
   inheritedRateSource,
   showBilling = true,
+  appUsageJson,
 }: EntryFormFieldsProps) {
   function patch<K extends keyof EntryFormValue>(key: K, next: EntryFormValue[K]) {
     onChange({ ...value, [key]: next });
@@ -138,6 +142,8 @@ export function EntryFormFields({
           </Field>
         </>
       )}
+
+      {appUsageJson !== undefined && <AppUsageBreakdown raw={appUsageJson} />}
     </>
   );
 }

@@ -111,6 +111,8 @@ export const time_entries = sqliteTable(
     // Per-entry hourly rate override (cents/hour). When set, beats project
     // and client default rates for revenue/invoice calculations.
     hourly_rate_cents_override: integer('hourly_rate_cents_override'),
+    // ttf-009: merged {id,name,seconds}[] of allowlisted frontmost apps.
+    app_usage_json: text('app_usage_json'),
     updated_at: integer('updated_at').notNull(),
     deleted_at: integer('deleted_at'),
     device_id: text('device_id').notNull(),

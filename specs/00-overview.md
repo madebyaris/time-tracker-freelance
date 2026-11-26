@@ -43,6 +43,7 @@ flowchart LR
 | `ttf-002` | Richer client profiles, Claude-style tray QuickPanel, live menubar timer | Shipped |
 | `ttf-003` | Invoice PDF export fix, Settings-backed invoice profile, redesigned PDF template | Shipped |
 | `ttf-004` | Cloudflare deployability, Wrangler setup, D1 migrations, and web auth hardening | Shipped |
+| `ttf-009` | Timer-attached frontmost-app tracking with an allowlist | In development |
 
 ## Operational Notes
 
